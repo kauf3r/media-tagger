@@ -6,3 +6,8 @@ datasource db {
 generator client {
   provider = "prisma-client-js"
 }
+
+model Healthcheck {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+}
