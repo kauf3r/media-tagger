@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## M1 guardrails
+
+Core ingest rules that every `src/lib/` change must respect:
+
+- **Dry-run-first.** `executeIngest` only ever runs against a plan produced by `dryRunIngest` — never straight from a source directory. Always review the plan (destinations, hashes, already-ingested skips) before executing.
+- **sha1-idempotent.** Ingest identity is keyed on a file's sha1 hash, not its original filename or path. Re-running ingest over an unchanged source directory is always safe — already-ingested files are skipped, never re-copied or duplicated.
+- **Never modify originals.** Nothing under a project's `raw/` source directory is moved, renamed, or deleted by any ingest/scan/normalize step. All derived output (proxies, thumbnails, resized stills) is written to its own MediaVault subdirectory.
+- **Lowercase extensions.** Normalized filenames always carry a lowercased extension (`normalizeExtension`), regardless of the original file's casing (`.HEIC` -> `.heic`).
