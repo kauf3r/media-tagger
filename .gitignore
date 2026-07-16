@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -41,3 +42,20 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# media-tagger: local media vault + db artifacts
+/MediaVault
+*.db
+
+# large media files (never commit raw footage/photos)
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.heic
+*.HEIC
+*.dng
+*.DNG
+*.mts
+*.MTS
+!tests/fixtures/**
