@@ -37,31 +37,32 @@ function LibraryPage() {
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
 
-  // Load initial data
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        setLoading(true)
-        const [assetsData, projectsData] = await Promise.all([
-          getAssets(filters, { page: 1, pageSize: 20 }),
-          getProjects()
-        ])
-        setData(assetsData)
-        setProjects(projectsData)
-      } catch (error) {
-        console.error('Error loading library data:', error)
-        toast({
-          title: 'Error',
-          description: 'Failed to load library data',
-          variant: 'destructive'
-        })
-      } finally {
-        setLoading(false)
-      }
+  // Load (or reload) the library data + project list for the current filters
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true)
+      const [assetsData, projectsData] = await Promise.all([
+        getAssets(filters, { page: 1, pageSize: 20 }),
+        getProjects()
+      ])
+      setData(assetsData)
+      setProjects(projectsData)
+    } catch (error) {
+      console.error('Error loading library data:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to load library data',
+        variant: 'destructive'
+      })
+    } finally {
+      setLoading(false)
     }
-    
-    loadData()
   }, [filters, toast])
+
+  // Load initial data (and re-load whenever filters change)
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
   // Handle filter changes
   const handleFiltersChange = useCallback((newFilters: LibraryFilters) => {
@@ -184,7 +185,7 @@ function LibraryPage() {
         })
       }
     })
-  }, [toast, filters])
+  }, [toast, loadData])
 
   const handleBatchToggleFeatured = useCallback(async (ids: string[]) => {
     startTransition(async () => {
@@ -214,7 +215,7 @@ function LibraryPage() {
         })
       }
     })
-  }, [toast, filters])
+  }, [toast, loadData])
 
   const handleSelectAll = useCallback(() => {
     if (data?.assets) {

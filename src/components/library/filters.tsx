@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { format } from 'date-fns'
 import { Calendar as CalendarIcon, Search, X, Filter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,8 +20,7 @@ import {
 } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
 import { cn } from '@/lib/utils'
-import type { LibraryFilters } from '@/app/actions/library'
-import type { DeviceFamily, Deliverable, Consent } from '@prisma/client'
+import type { LibraryFilters, DeviceFamily, Deliverable, Consent } from '@/app/actions/library'
 import { getTags } from '@/app/actions/tags'
 
 interface FiltersProps {
@@ -31,9 +29,20 @@ interface FiltersProps {
   className?: string
 }
 
-const deviceFamilies: DeviceFamily[] = ['mavic', 'mini3', 'gopro', 'iphone', 'dslr', 'unknown']
+// device_family / deliverable / consent enum values, straight from the
+// Drizzle schema (src/db/schema.ts) — no 'dslr' member exists there.
+const deviceFamilies: DeviceFamily[] = ['mavic', 'mini3', 'gopro', 'iphone', 'unknown']
 const deliverables: Deliverable[] = ['b_roll', 'hero', 'mapping', 'social', 'other']
 const consentOptions: Consent[] = ['ok', 'restricted', 'unknown']
+
+// date-fns is not installed — format(date, 'PPP') → e.g. "April 29, 1453"
+function formatDatePPP(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date)
+}
 
 export function Filters({ projects, onFiltersChange, className }: FiltersProps) {
   const [filters, setFilters] = useState<LibraryFilters>({})
@@ -181,7 +190,7 @@ export function Filters({ projects, onFiltersChange, className }: FiltersProps) 
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {filters.dateFrom ? format(filters.dateFrom, "PPP") : "Pick a date"}
+                    {filters.dateFrom ? formatDatePPP(filters.dateFrom) : "Pick a date"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -207,7 +216,7 @@ export function Filters({ projects, onFiltersChange, className }: FiltersProps) 
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {filters.dateTo ? format(filters.dateTo, "PPP") : "Pick a date"}
+                    {filters.dateTo ? formatDatePPP(filters.dateTo) : "Pick a date"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useOptimistic, useTransition } from 'react'
-import { format } from 'date-fns'
 import {
   useReactTable,
   getCoreRowModel,
@@ -42,6 +41,18 @@ import { toggleKeeper, toggleFeatured } from '@/app/actions/library'
 import type { LibraryResult } from '@/app/actions/library'
 
 type Asset = LibraryResult['assets'][0]
+
+// date-fns is not installed — format(date, 'MMM d, yyyy HH:mm') via Intl.
+function formatCapturedAt(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date)
+}
 
 interface LibraryTableProps {
   initialData: LibraryResult
@@ -208,7 +219,7 @@ export function LibraryTable({ initialData, onRowSelect, onAssetDetail }: Librar
               {asset.filename}
             </div>
             <div className="text-xs text-neutral-500">
-              {format(new Date(asset.capturedAtUtc), 'MMM d, yyyy HH:mm')}
+              {asset.capturedAt ? formatCapturedAt(new Date(asset.capturedAt)) : '—'}
             </div>
           </div>
         )

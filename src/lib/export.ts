@@ -1,63 +1,9 @@
-import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
 import { join } from 'path'
 
 // Get the MediaVault base path (configurable)
 export function getMediaVaultPath(): string {
   // In production, this could come from environment variable or settings
   return process.env.MEDIA_VAULT_PATH || `${process.env.HOME}/MediaVault`
-}
-
-// Generate signed URLs for raw/proxy files (team mode)
-export async function generateSignedUrls(
-  bucketName: string,
-  filePaths: string[]
-): Promise<Record<string, string>> {
-  try {
-    const supabase = createRouteHandlerSupabaseClient()
-    const urls: Record<string, string> = {}
-    
-    for (const filePath of filePaths) {
-      const { data, error } = await supabase.storage
-        .from(bucketName)
-        .createSignedUrl(filePath, 60 * 60 * 24 * 7) // 7 days
-      
-      if (error) {
-        console.error(`Error creating signed URL for ${filePath}:`, error)
-        urls[filePath] = ''
-      } else {
-        urls[filePath] = data.signedUrl
-      }
-    }
-    
-    return urls
-  } catch (error) {
-    console.error('Error generating signed URLs:', error)
-    return {}
-  }
-}
-
-// Generate public URLs for thumbnails (team mode)
-export async function generatePublicUrls(
-  bucketName: string,
-  filePaths: string[]
-): Promise<Record<string, string>> {
-  try {
-    const supabase = createRouteHandlerSupabaseClient()
-    const urls: Record<string, string> = {}
-    
-    for (const filePath of filePaths) {
-      const { data } = supabase.storage
-        .from(bucketName)
-        .getPublicUrl(filePath)
-      
-      urls[filePath] = data.publicUrl
-    }
-    
-    return urls
-  } catch (error) {
-    console.error('Error generating public URLs:', error)
-    return {}
-  }
 }
 
 // Format a CSV row with proper escaping
